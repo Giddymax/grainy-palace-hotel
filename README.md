@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Grainy Palace Hotel
 
-## Getting Started
+A modern boutique-hotel website for **Grainy Palace Hotel**, Airport Residential, Accra — Next.js 16 + Supabase. Marketing site, room catalogue, real booking requests, a contact/enquiry inbox, and a staff admin console.
 
-First, run the development server:
+> The site is fully functional **out of the box using bundled demo data**. Connecting Supabase (a few minutes — see `DEPLOYMENT.md`) turns on live bookings, enquiries and the admin dashboard.
+
+## Features
+
+- **Home / Rooms / Experiences / Gallery / Contact** — responsive, accessible, mobile-first.
+- **Six room & suite types** with detail pages and a live-estimate **booking request form**.
+- **Contact form** that saves enquiries to the database.
+- **Transactional email** (Resend + react-email) — guest booking confirmation and reception alerts; degrades gracefully to no-op without a key.
+- **Admin console** (`/admin`) — Supabase Auth protected: dashboard, manage bookings, read enquiries, edit room rates & availability.
+- **SEO** — per-page metadata, JSON-LD (`Hotel`), Open Graph image, `sitemap.xml`, `robots.txt`, web manifest & favicons.
+- **Performance** — Next 16 Cache Components (PPR), `next/image`, `next/font`, security headers.
+
+## Tech stack
+
+Next.js 16 (App Router, Turbopack) · React 19 · TypeScript · Tailwind CSS v4 · Supabase (Postgres, Auth, RLS) · Radix UI · lucide-react · zod · sonner · Resend + react-email.
+
+## Getting started
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). No environment variables are required to preview the site with demo content.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+To enable the database + admin, copy `.env.example` to `.env.local`, fill in your Supabase keys, and run `supabase/schema.sql` in the Supabase SQL Editor. Full walkthrough in **[DEPLOYMENT.md](./DEPLOYMENT.md)**.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Scripts
 
-## Learn More
+| Command | Description |
+|---|---|
+| `npm run dev` | Start the dev server (Turbopack) |
+| `npm run build` | Production build |
+| `npm run start` | Serve the production build |
+| `npm run lint` | ESLint |
 
-To learn more about Next.js, take a look at the following resources:
+## Project structure
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+app/
+  (site)/        Public pages (home, rooms, experiences, gallery, contact)
+  admin/         Staff console — (panel) group + standalone login
+  actions/       Server Actions (booking, contact, admin mutations)
+  sitemap.ts robots.ts manifest.ts opengraph-image.tsx icon.tsx
+components/      UI primitives, header/footer, forms, room card, admin
+lib/             Supabase clients, data fetchers, validation, site config
+supabase/schema.sql   Idempotent schema: tables, RLS, indexes, seed data
+proxy.ts         Next 16 route guard for /admin
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Customising
 
-## Deploy on Vercel
+- **Brand & contact details:** `lib/site.ts`
+- **Colours, fonts, grain texture:** design tokens in `app/globals.css` (`@theme`)
+- **Rooms:** edit live in `/admin/rooms`, or the seed in `supabase/schema.sql` (mirror in `lib/rooms.ts` for the offline fallback)
+- **Photography:** placeholder images are from Unsplash. Replace with the hotel's own photos (Supabase Storage or `public/`) before launch — see `DEPLOYMENT.md`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## A note on `npm audit`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The reported advisories are all in **dev-only build tooling** (ESLint / PostCSS transitive deps) and never ship to the browser. Fixing them requires a breaking ESLint 10 upgrade, so they're intentionally left for now.
