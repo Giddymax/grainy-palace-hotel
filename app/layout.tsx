@@ -62,7 +62,10 @@ export default function RootLayout({
       lang="en"
       className={`${bricolage.variable} ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-paper text-ink">
+      <body
+        className="flex min-h-full flex-col bg-paper text-ink"
+        suppressHydrationWarning
+      >
         {children}
         <Toaster
           position="bottom-right"
